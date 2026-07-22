@@ -1,0 +1,59 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isConversationMember(conversationId) {
+      return signedIn()
+        && request.auth.uid in firestore.get(
+          /databases/(default)/documents/conversations/$(conversationId)
+        ).data.memberIds;
+    }
+
+    function isAllowedImage() {
+      return request.resource.contentType.matches('image/.*')
+        && request.resource.size <= 10 * 1024 * 1024;
+    }
+
+    function isAllowedAudio() {
+      return request.resource.contentType.matches('audio/.*')
+        && request.resource.size <= 15 * 1024 * 1024;
+    }
+
+    function isAllowedDocument() {
+      return request.resource.size <= 25 * 1024 * 1024
+        && request.resource.contentType in [
+          'application/pdf',
+          'text/plain',
+          'text/csv',
+          'application/rtf',
+          'application/json',
+          'application/zip',
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+          'application/msword',
+          'application/vnd.ms-excel',
+          'application/vnd.ms-powerpoint'
+        ];
+    }
+
+    function validUpload() {
+      return request.resource.contentType is string
+        && request.resource.name.size() <= 1024
+        && (isAllowedImage() || isAllowedAudio() || isAllowedDocument());
+    }
+
+    match /chat-files/{conversationId}/{uid}/{allPaths=**} {
+      allow read: if isConversationMember(conversationId);
+      allow create: if isConversationMember(conversationId)
+        && request.auth.uid == uid
+        && validUpload();
+      allow update: if false;
+      allow delete: if isConversationMember(conversationId)
+        && request.auth.uid == uid;
+    }
+  }
+}

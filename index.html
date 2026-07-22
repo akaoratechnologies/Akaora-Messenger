@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#11172a" />
+  <meta name="description" content="Akaora Messenger — Firebase-powered real-time messaging web app" />
+  <title>Akaora Messenger</title>
+  <link rel="icon" href="./icon-192.png" type="image/png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script>
+    // Set short-lived TURN credentials at deployment time for reliable calls.
+    window.AKAORA_TURN_CONFIG = window.AKAORA_TURN_CONFIG || null;
+  </script>
+  <script type="importmap">
+    {
+      "imports": {
+        "firebase/app": "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js",
+        "firebase/auth": "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js",
+        "firebase/firestore": "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js",
+        "firebase/storage": "https://www.gstatic.com/firebasejs/12.13.0/firebase-storage.js",
+        "firebase/functions": "https://www.gstatic.com/firebasejs/12.13.0/firebase-functions.js",
+        "firebase/messaging": "https://www.gstatic.com/firebasejs/12.13.0/firebase-messaging.js",
+        "firebase/app-check": "https://www.gstatic.com/firebasejs/12.13.0/firebase-app-check.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="authView" class="auth-view">
+    <section class="auth-brand-panel">
+      <div class="brand-lockup brand-lockup-large">
+        <img class="brand-logo" src="./akaora-messenger-logo.png" alt="Akaora Messenger logo" />
+        <div><strong>Akaora</strong><span>Messenger</span></div>
+      </div>
+      <div class="auth-copy">
+        <span class="eyebrow">Akaora communication suite</span>
+        <h1>Real conversations in one polished workspace.</h1>
+        <p>Sign in securely for connected messaging, or create an anonymous local profile that stays only in your browser.</p>
+      </div>
+      <div class="auth-feature-grid">
+        <article><span>01</span><strong>Firebase accounts</strong><p>Username/password accounts with optional email, Google and phone connections.</p></article>
+        <article><span>02</span><strong>Real-time chats</strong><p>Firestore synchronisation across signed-in devices.</p></article>
+        <article><span>03</span><strong>Guest mode</strong><p>Create a local profile with only your name.</p></article>
+      </div>
+    </section>
+
+    <section class="auth-form-panel">
+      <div class="auth-card">
+        <div class="auth-card-heading">
+          <img class="mobile-brand-logo" src="./akaora-messenger-logo.png" alt="Akaora Messenger logo" />
+          <h2 id="authTitle">Welcome back</h2>
+          <p id="authSubtitle">Sign in to open Akaora Messenger.</p>
+        </div>
+
+        <div class="auth-method-tabs" role="tablist">
+          <button id="emailAuthTab" class="active" type="button">Username</button>
+          <button id="phoneAuthTab" type="button">Connected phone</button>
+        </div>
+
+        <form id="authForm" novalidate>
+          <input id="authName" type="hidden" />
+          <input id="authEmail" type="hidden" />
+          <label id="authUsernameLabel">Username
+            <span class="username-field"><b>@</b><input id="authUsername" name="username" autocomplete="username" placeholder="yourname" maxlength="24" required /></span>
+            <small>Use 3–24 letters, numbers or underscores.</small>
+          </label>
+          <label>Password
+            <span class="password-field"><input id="authPassword" name="password" type="password" autocomplete="current-password" placeholder="Your password" required /><button type="button" id="passwordToggle" aria-label="Show password">Show</button></span>
+          </label>
+          <label id="authConfirmPasswordLabel" class="hidden">Confirm password
+            <input id="authConfirmPassword" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Enter password again" />
+          </label>
+          <button id="forgotPasswordButton" class="inline-link hidden" type="button">Forgot password?</button>
+          <div id="authError" class="form-error" role="alert"></div>
+          <button class="primary-button full-width" type="submit" id="authSubmit">Sign in</button>
+        </form>
+
+        <form id="phoneAuthForm" class="hidden" novalidate>
+          <label>Phone number
+            <input id="authPhone" type="tel" autocomplete="tel" placeholder="+91 98765 43210" />
+            <small>Include the country code, such as +91.</small>
+          </label>
+          <div id="otpFields" class="hidden">
+            <label>Verification code
+              <input id="authOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit OTP" />
+            </label>
+          </div>
+          <div id="recaptcha-container" class="recaptcha-container"></div>
+          <div id="phoneAuthError" class="form-error" role="alert"></div>
+          <button id="phoneAuthSubmit" class="primary-button full-width" type="submit">Send OTP</button>
+          <button id="changePhoneButton" class="text-button full-width hidden" type="button">Use another phone number</button>
+        </form>
+
+        <div class="auth-divider"><span>or</span></div>
+        <button id="googleButton" class="google-button full-width" type="button"><span class="google-g">G</span> Sign in with connected Google</button>
+        <button id="guestButton" class="guest-button full-width" type="button"><img class="guest-brand-logo" src="./akaora-messenger-logo.png" alt="" /><span>Continue anonymously<small>Create a local profile with your name — no account required</small></span></button>
+        <button id="authModeToggle" class="text-button full-width" type="button">Create a new account</button>
+        <p class="local-note">Your username session stays signed in on this browser. Connected phone and Google sign-in require their Firebase providers and an authorised domain.</p>
+      </div>
+    </section>
+  </div>
+
+  <main id="appView" class="app-view hidden" aria-label="Akaora Messenger application">
+    <aside class="rail">
+      <button class="rail-brand" aria-label="Akaora Messenger"><img src="./akaora-messenger-logo.png" alt="" /></button>
+      <nav id="mainNav" class="rail-nav" aria-label="Primary navigation">
+        <button class="rail-button active" data-section="chats" title="Chats" aria-label="Chats"><span data-icon="message"></span><b id="navUnreadBadge"></b></button>
+        <button class="rail-button" data-section="calls" title="Calls" aria-label="Calls"><span data-icon="phone"></span></button>
+        <button class="rail-button" data-section="contacts" title="Contacts" aria-label="Contacts"><span data-icon="users"></span></button>
+        <button class="rail-button" data-section="groups" title="Groups" aria-label="Groups"><span data-icon="group"></span></button>
+        <button class="rail-button" data-section="saved" title="Saved" aria-label="Saved messages"><span data-icon="bookmark"></span></button>
+      </nav>
+      <div class="rail-bottom">
+        <button class="rail-button" data-section="settings" title="Settings" aria-label="Settings"><span data-icon="settings"></span></button>
+        <button id="profileButton" class="profile-avatar" title="Profile"><span id="profileInitials">AM</span><i></i></button>
+      </div>
+    </aside>
+
+    <section id="listPanel" class="list-panel">
+      <header class="list-header">
+        <div><span class="eyebrow" id="sectionEyebrow">Communication</span><h2 id="sectionTitle">Messages</h2></div>
+        <button id="primaryActionButton" class="icon-button gradient-button" aria-label="New chat"><span data-icon="plus"></span></button>
+      </header>
+
+      <div id="chatControls">
+        <label class="search-field"><span data-icon="search"></span><input id="chatSearch" placeholder="Search conversations" /><kbd>⌘K</kbd></label>
+        <div id="filterTabs" class="filter-tabs">
+          <button class="active" data-filter="all">All</button>
+          <button data-filter="unread">Unread</button>
+          <button data-filter="groups">Groups</button>
+          <button data-filter="archived">Archived</button>
+        </div>
+      </div>
+
+      <div id="listContent" class="list-content"><div class="loading-state"><span></span><p>Loading messages…</p></div></div>
+
+      <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+        <button class="active" data-section="chats"><span data-icon="message"></span><small>Chats</small></button>
+        <button data-section="calls"><span data-icon="phone"></span><small>Calls</small></button>
+        <button data-section="contacts"><span data-icon="users"></span><small>Contacts</small></button>
+        <button data-section="settings"><span data-icon="settings"></span><small>Settings</small></button>
+      </nav>
+    </section>
+
+    <section id="workspace" class="workspace">
+      <div id="emptyWorkspace" class="empty-workspace">
+        <span class="empty-logo">A</span>
+        <h2>Your inbox is ready <span id="modeBadge" class="mode-badge hidden">Local guest</span></h2>
+        <p id="emptyWorkspaceText">Start a conversation by searching an exact @username.</p>
+        <button id="emptyNewChatButton" class="primary-button" type="button">Start a new chat</button>
+      </div>
+
+      <div id="chatWorkspace" class="chat-workspace hidden">
+        <header class="chat-header">
+          <div class="chat-user-area">
+            <button id="mobileBackButton" class="icon-button mobile-only" aria-label="Back"><span data-icon="arrow-left"></span></button>
+            <div id="activeChatAvatar"></div>
+            <div class="chat-user-copy"><strong id="activeChatName"></strong><span id="activeChatStatus"></span></div>
+          </div>
+          <div class="chat-actions">
+            <button id="searchMessagesButton" class="icon-button" aria-label="Search messages"><span data-icon="search"></span></button>
+            <button id="voiceCallButton" class="icon-button" aria-label="Voice call"><span data-icon="phone"></span></button>
+            <button id="videoCallButton" class="icon-button" aria-label="Video call"><span data-icon="video"></span></button>
+            <button id="detailsButton" class="icon-button" aria-label="Conversation details"><span data-icon="info"></span></button>
+            <button id="chatMenuButton" class="icon-button" aria-label="Conversation menu"><span data-icon="more"></span></button>
+          </div>
+        </header>
+
+        <div id="messageSearchBar" class="message-search-bar hidden">
+          <span data-icon="search"></span><input id="messageSearch" placeholder="Search in this conversation" /><button id="closeMessageSearch" class="icon-button"><span data-icon="x"></span></button>
+        </div>
+
+        <div id="messageStage" class="message-stage">
+          <div id="messageList" class="message-list"></div>
+          <button id="scrollBottomButton" class="scroll-bottom-button hidden" aria-label="Scroll to latest"><span data-icon="chevron-down"></span></button>
+        </div>
+
+        <div id="typingIndicator" class="typing-indicator hidden"><span><i></i><i></i><i></i></span><b id="typingText">Typing…</b></div>
+
+        <footer class="composer-area">
+          <div id="replyBar" class="reply-bar hidden"><div><strong id="replyName">Replying</strong><span id="replyText"></span></div><button id="cancelReply" class="icon-button"><span data-icon="x"></span></button></div>
+          <div id="editBar" class="reply-bar edit-bar hidden"><div><strong>Editing message</strong><span>Press Enter to save changes</span></div><button id="cancelEdit" class="icon-button"><span data-icon="x"></span></button></div>
+          <div id="uploadBar" class="upload-bar hidden"><span id="uploadLabel">Uploading…</span><progress id="uploadProgress" max="100" value="0"></progress></div>
+          <div class="composer">
+            <button id="emojiButton" class="icon-button" aria-label="Emoji"><span data-icon="smile"></span></button>
+            <button id="attachmentButton" class="icon-button" aria-label="Attachment"><span data-icon="paperclip"></span></button>
+            <textarea id="messageInput" rows="1" maxlength="5000" placeholder="Write a message"></textarea>
+            <button id="voiceRecordButton" class="icon-button" aria-label="Voice note"><span data-icon="mic"></span></button>
+            <button id="sendButton" class="send-button" aria-label="Send"><span data-icon="send"></span></button>
+          </div>
+          <div id="emojiPanel" class="popover emoji-panel hidden"></div>
+          <div id="attachmentMenu" class="popover attachment-menu hidden">
+            <button data-attachment="image"><span class="attachment-icon pink"><span data-icon="image"></span></span><b>Photo</b></button>
+            <button data-attachment="file"><span class="attachment-icon blue"><span data-icon="file"></span></span><b>Document</b></button>
+            <button data-attachment="contact"><span class="attachment-icon green"><span data-icon="user-plus"></span></span><b>Contact</b></button>
+            <button data-attachment="meet"><span class="attachment-icon purple"><span data-icon="video"></span></span><b>Akaora Meet</b></button>
+          </div>
+          <input id="imagePicker" type="file" accept="image/*" hidden />
+          <input id="filePicker" type="file" hidden />
+        </footer>
+      </div>
+    </section>
+
+    <button id="detailsScrim" class="details-scrim" aria-label="Close conversation details"></button>
+    <aside id="detailsPanel" class="details-panel">
+      <header><strong>Conversation details</strong><button id="closeDetailsButton" class="icon-button"><span data-icon="x"></span></button></header>
+      <div id="detailsContent" class="details-content"></div>
+    </aside>
+  </main>
+
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button id="modalClose" class="icon-button modal-close" aria-label="Close"><span data-icon="x"></span></button>
+      <div id="modalBody"></div>
+    </section>
+  </div>
+
+  <div id="contextMenu" class="context-menu hidden"></div>
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

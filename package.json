@@ -1,0 +1,19 @@
+{
+  "name": "akaora-messenger-webapp",
+  "version": "4.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "deploy": "firebase deploy --only functions,firestore:rules,firestore:indexes,storage,hosting"
+  },
+  "dependencies": {
+    "firebase": "^12.13.0"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0",
+    "firebase-tools": "latest"
+  }
+}

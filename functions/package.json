@@ -1,0 +1,11 @@
+{
+  "name": "akaora-messenger-functions",
+  "private": true,
+  "main": "index.js",
+  "engines": { "node": "20" },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "firebase-admin": "latest",
+    "firebase-functions": "latest"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "privateUsers",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "emailLower", "order": "ASCENDING" },
+        { "fieldPath": "emailVerified", "order": "ASCENDING" },
+        { "fieldPath": "searchableByEmail", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "privateUsers",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "phoneNumber", "order": "ASCENDING" },
+        { "fieldPath": "searchableByPhone", "order": "ASCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}
