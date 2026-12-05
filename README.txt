@@ -1,18 +1,11 @@
-AKAORA CONNECT - PRODUCT DOWNLOAD WEBSITE
+AKAORA CONNECT - WEBSITE WITH SOCIAL SHARE PREVIEW
 
-1. Open index.html to preview the responsive website. It is self-contained: the supplied app icon is embedded and no external dependencies are needed.
+Upload index.html and social-preview.jpg together to the same publicly accessible website directory. The existing app icon, design, and APK download URL have been preserved.
 
-2. Set the real download link:
-   Open index.html in a text editor and search for AKAORA_CONNECT_DOWNLOAD.
-   Replace the empty url value with your real public download URL, for example:
-     url: "https://your-domain.com/downloads/Akaora_Connect_Setup.exe",
-   Or place your actual installer inside the downloads folder and use:
-     url: "downloads/Akaora_Connect_Setup.exe",
-   The name above is an example only; use your actual installer filename.
-   Set platform, version and size only when those details are confirmed.
+IMPORTANT: For maximum sharing compatibility, once your public website URL is known, edit index.html and replace both content="social-preview.jpg" metadata values with the complete public HTTPS image URL, e.g. https://your-domain.example/social-preview.jpg. If the website is in a subfolder, include that subfolder in the image URL. Add <meta property="og:url" content="https://your-domain.example/"> using the actual website URL. The relative image paths included now work with crawlers that resolve relative URLs, but not every crawler supports them. The example domain is not a live address.
 
-3. Publish the folder (including downloads/ if using a local installer) on a static website host or your existing website. Use HTTPS and verify the download from another browser/device before sharing the website link.
+The image must be accessible publicly, without login or hotlink restrictions, and served as image/jpeg. Share the website page URL rather than the raw APK URL. Messaging and social apps may cache older previews and may display/crop them differently.
 
-4. If using an external host, ensure that the installer is publicly downloadable and that the URL points to the intended file. Some providers open a download page rather than starting a direct file download.
+The social card is 1200 x 630 pixels. Metadata is in the initial HTML, not inserted by JavaScript. No live website URL was provided, so social crawler previews could not be tested.
 
-The actual installer and public download URL were not supplied. The buttons show an honest unavailable message until a link is configured. No website hosting or publishing has been performed.
+APK URL: https://archive.org/download/akaora-connect/Akaora-Connect.apk
