@@ -1,8 +1,8 @@
-AKAORA CONNECT - PURPLE WEBSITE UPDATE
+AKAORA CONNECT - WHATSAPP THUMBNAIL FIX
 
-Upload all files in this ZIP together to your web host (index.html should be the homepage). The new purple app icon, browser favicon, lavender/violet theme and social-sharing thumbnail are included. The original Android APK URL, download controls and copy-link action are preserved. No APK is bundled; the download links point directly to the supplied Archive.org URL.
+1. Extract this ZIP and upload ALL files (not the parent folder) to the existing document root for https://connect.akaoratechnologies.in/. Replace index.html. Keep both thumbnail filenames for compatibility.
+2. Open https://connect.akaoratechnologies.in/social-preview-purple-v2.jpg in a private browser window. It must show the purple banner without any login or redirect to an HTML page, with HTTP 200 and Content-Type image/jpeg.
+3. Open https://connect.akaoratechnologies.in/?v=2 and share that exact URL in a fresh WhatsApp message to try a new preview. The old link may remain cached.
+4. If it still fails, check hosting/CDN crawler access, HTTPS, and cache settings. The public image and page must be reachable to social crawlers without authentication, bot challenges or hotlink protection.
 
-SOCIAL LINK PREVIEWS
-The JPG is 1200 x 630 and its metadata is in the HTML head. For reliable link previews, replace both content="social-preview-purple.jpg" values in index.html with the full public HTTPS address of that image on your actual web host. Add an og:url meta tag with the actual live website address. No public URL was supplied, so relative URLs are used for now. Upload the image alongside index.html and keep it publicly accessible, served as image/jpeg. Share the website page URL, not the APK URL. Some apps cache old link previews; previews and cropping vary by platform.
-
-APK URL: https://archive.org/download/akaora-connect/Akaora-Connect.apk
+Absolute Open Graph and Twitter image URLs are now configured. The 1200 x 630 JPEG and static metadata are included. Existing design and Archive.org APK download URL are unchanged. No host-specific server settings are changed. Live hosting access and WhatsApp rendering have not been verified.
